@@ -1,7 +1,7 @@
 {
 	"id": "tategaki-writer",
 	"name": "Tategaki Writer",
-	"version": "1.0.2",
+	"version": "1.0.3",
 	"minAppVersion": "1.4.0",
 	"description": "Write Japanese in vertical text (tategaki) on desktop, iPhone, iPad and Android, with Aozora-style ruby.",
 	"author": "kono0120",

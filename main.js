@@ -8,7 +8,7 @@
  */
 
 const obsidian = require('obsidian');
-const { Plugin, TextFileView, PluginSettingTab, Setting, Platform, setIcon, MarkdownView } = obsidian;
+const { TextFileView, PluginSettingTab, Setting, Platform, setIcon, MarkdownView } = obsidian;
 
 const VIEW_TYPE = 'tategaki-writer-view';
 const ICON = 'book-open';
@@ -1551,7 +1551,7 @@ class TategakiSettingTab extends PluginSettingTab {
 /* Plugin                                                              */
 /* ------------------------------------------------------------------ */
 
-class TategakiWriterPlugin extends Plugin {
+class TategakiWriterPlugin extends obsidian.Plugin {
 	async onload() {
 		await this.loadSettings();
 		this.skipAuto = new Set();

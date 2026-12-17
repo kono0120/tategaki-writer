@@ -1,6 +1,10 @@
 name: Release
 
+# Run it from the Actions tab ("Run workflow"): it reads the version in
+# manifest.json and publishes a release with main.js, manifest.json and
+# styles.css attached under their exact names. A tag pushed by hand works too.
 on:
+  workflow_dispatch:
   push:
     tags:
       - "*"
@@ -13,18 +17,23 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Check version matches tag
+      - name: Read version
+        id: v
+        run: echo "version=$(node -p "require('./manifest.json').version")" >> "$GITHUB_OUTPUT"
+      - name: Check tag matches manifest
+        if: github.event_name == 'push'
         run: |
-          v=$(node -p "require('./manifest.json').version")
-          if [ "$v" != "${GITHUB_REF_NAME}" ]; then
-            echo "manifest.json version ($v) does not match tag (${GITHUB_REF_NAME})"; exit 1
+          if [ "${{ steps.v.outputs.version }}" != "${GITHUB_REF_NAME}" ]; then
+            echo "manifest.json version does not match tag ${GITHUB_REF_NAME}"; exit 1
           fi
-      - name: Create draft release
+      - name: Publish release with the three files
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          VERSION: ${{ steps.v.outputs.version }}
         run: |
-          if gh release view "${GITHUB_REF_NAME}" >/dev/null 2>&1; then
-            echo "Release ${GITHUB_REF_NAME} already exists"; exit 0
+          if gh release view "$VERSION" >/dev/null 2>&1; then
+            gh release upload "$VERSION" main.js manifest.json styles.css --clobber
+          else
+            gh release create "$VERSION" main.js manifest.json styles.css \
+              --target "$GITHUB_SHA" --title "$VERSION" --notes "Tategaki Writer $VERSION"
           fi
-          gh release create "${GITHUB_REF_NAME}" main.js manifest.json styles.css \
-            --title "${GITHUB_REF_NAME}" --draft --notes "Tategaki Writer ${GITHUB_REF_NAME}"

@@ -1,0 +1,266 @@
+/* Tategaki Writer */
+
+.tw-view {
+	--tw-font-size: 20px;
+	--tw-line-height: 1.9;
+	--tw-column: 600px;
+	--tw-top: 32px;
+	--tw-pad: 32px;
+	--tw-kb: 0px;
+	--tw-paper: var(--background-primary);
+	--tw-ink: var(--text-normal);
+	--tw-faint: var(--text-faint);
+	--tw-ruby: var(--text-muted);
+	position: relative;
+	padding: 0 !important;
+	overflow: hidden !important;
+	background: var(--tw-paper);
+	color: var(--tw-ink);
+}
+
+/* Paper colours (light theme) */
+.theme-light .tw-view.tw-paper-warm {
+	--tw-paper: #f7f4ec;
+	--tw-ink: #2b2925;
+	--tw-faint: #b3ab9c;
+	--tw-ruby: #6f685c;
+}
+.theme-light .tw-view.tw-paper-white {
+	--tw-paper: #ffffff;
+	--tw-ink: #222222;
+	--tw-faint: #b5b5b5;
+	--tw-ruby: #666666;
+}
+/* Dark theme: a soft, warm dark page */
+.theme-dark .tw-view.tw-paper-warm {
+	--tw-paper: #1f1d1a;
+	--tw-ink: #dcd6cb;
+	--tw-faint: #6e675c;
+	--tw-ruby: #a39b8d;
+}
+
+.tw-view.tw-mincho {
+	--tw-font: "Hiragino Mincho ProN", "Hiragino Mincho Pro", "YuMincho", "Yu Mincho", "BIZ UDPMincho", "Noto Serif JP", "Noto Serif CJK JP", "Source Han Serif JP", serif;
+}
+.tw-view.tw-gothic {
+	--tw-font: "Hiragino Sans", "Hiragino Kaku Gothic ProN", "YuGothic", "Yu Gothic", "BIZ UDPGothic", "Noto Sans JP", "Noto Sans CJK JP", "Source Han Sans JP", sans-serif;
+}
+
+.tw-scroller {
+	writing-mode: vertical-rl;
+	-webkit-writing-mode: vertical-rl;
+	position: absolute;
+	inset: 0;
+	overflow-x: auto;
+	overflow-y: hidden;
+	-webkit-overflow-scrolling: touch;
+	overscroll-behavior-x: contain;
+	padding-block: var(--tw-pad);
+	box-sizing: border-box;
+}
+
+.tw-editor {
+	font-family: var(--tw-font);
+	font-size: var(--tw-font-size);
+	line-height: var(--tw-line-height);
+	height: var(--tw-column);
+	min-width: 100%;
+	/* The space above the first character is set from layout() in main.js. */
+	margin: var(--tw-top) 0 0 0;
+	padding-block: 0 var(--tw-pad);
+	box-sizing: content-box;
+	color: var(--tw-ink);
+	caret-color: var(--interactive-accent);
+	outline: none;
+	white-space: pre-wrap;
+	word-break: normal;
+	overflow-wrap: anywhere;
+	line-break: strict;
+	hanging-punctuation: allow-end;
+	text-orientation: mixed;
+	font-kerning: auto;
+	-webkit-user-select: text;
+	user-select: text;
+	-webkit-tap-highlight-color: transparent;
+	position: relative;
+}
+
+/*
+ * WebKit (iPhone, iPad) does not redraw vertical-rl text properly after an edit
+ * when the page is an ordinary block: deleted characters stay on screen and new
+ * ones are drawn over them. Laid out as a float it redraws correctly.
+ * repaint() in main.js is the second line of defence.
+ */
+.tw-view.tw-webkit .tw-editor {
+	float: left;
+}
+
+.tw-editor .tw-p {
+	margin: 0;
+	padding: 0;
+	min-inline-size: 1em;
+}
+
+.tw-editor .tw-h {
+	font-weight: 600;
+	margin-block: 0.5em;
+}
+.tw-editor .tw-h1 {
+	font-size: 1.35em;
+}
+.tw-editor .tw-h2 {
+	font-size: 1.2em;
+}
+.tw-editor .tw-h3 {
+	font-size: 1.1em;
+}
+
+.tw-editor .tw-hidden {
+	display: none;
+}
+
+.tw-editor ruby {
+	ruby-position: over;
+}
+.tw-editor rt {
+	font-size: 0.5em;
+	color: var(--tw-ruby);
+	-webkit-user-select: none;
+	user-select: none;
+}
+
+.tw-editor .tw-emph {
+	-webkit-text-emphasis: sesame;
+	text-emphasis: sesame;
+	-webkit-text-emphasis-position: over right;
+	text-emphasis-position: over right;
+}
+
+.tw-editor .tw-tcy {
+	-webkit-text-combine: horizontal;
+	text-combine-upright: all;
+}
+
+.tw-empty > .tw-editor::before {
+	content: "書きはじめる…";
+	position: absolute;
+	inset-block-start: 0;
+	inset-inline-start: 0;
+	color: var(--tw-faint);
+	pointer-events: none;
+}
+
+/* Forced redraw for WebKit (see repaint() in main.js); invisible to the eye. */
+.tw-scroller.tw-rp > .tw-editor {
+	opacity: 0.999;
+}
+
+/* Faint head line above the first character of every line, so an indent shows. */
+.tw-view.tw-headline .tw-editor::after {
+	content: "";
+	position: absolute;
+	top: calc(-0.5 * var(--tw-font-size));
+	left: 0;
+	right: 0;
+	border-top: 1px solid var(--tw-faint);
+	opacity: 0.45;
+	pointer-events: none;
+}
+
+.tw-editor.is-preview {
+	caret-color: transparent;
+}
+
+/* Quiet toolbar */
+.tw-toolbar {
+	position: absolute;
+	left: 10px;
+	right: 10px;
+	width: fit-content;
+	margin-inline: auto;
+	bottom: calc(10px + var(--tw-kb));
+	display: flex;
+	align-items: center;
+	gap: 2px;
+	padding: 4px 6px;
+	border-radius: 999px;
+	background: var(--tw-toolbar-bg, color-mix(in srgb, var(--tw-paper) 88%, var(--tw-ink)));
+	box-shadow: 0 1px 6px rgba(0, 0, 0, 0.08);
+	overflow-x: auto;
+	scrollbar-width: none;
+	transition: opacity 0.35s ease;
+	z-index: 2;
+	font-family: var(--tw-font);
+}
+.tw-toolbar::-webkit-scrollbar {
+	display: none;
+}
+.tw-toolbar.is-quiet {
+	opacity: 0.18;
+}
+.tw-view.tw-no-toolbar .tw-toolbar {
+	display: none;
+}
+
+.tw-toolbar .tw-btn,
+.tw-toolbar .tw-counter {
+	flex: none;
+	min-width: 34px;
+	height: 32px;
+	padding: 0 8px;
+	border: none;
+	border-radius: 999px;
+	background: transparent;
+	box-shadow: none;
+	color: var(--tw-ink);
+	font-family: inherit;
+	font-size: 14px;
+	line-height: 32px;
+	cursor: pointer;
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+}
+.tw-toolbar .tw-btn:hover,
+.tw-toolbar .tw-counter:hover {
+	background: color-mix(in srgb, var(--tw-ink) 8%, transparent);
+}
+.tw-toolbar .tw-btn.is-active {
+	color: var(--interactive-accent);
+}
+.tw-toolbar .tw-btn:disabled {
+	opacity: 0.35;
+	cursor: default;
+}
+.tw-toolbar .tw-btn svg {
+	width: 16px;
+	height: 16px;
+}
+.tw-toolbar .tw-counter {
+	color: var(--tw-ruby);
+	font-size: 12.5px;
+	font-variant-numeric: tabular-nums;
+	padding: 0 10px;
+	margin-left: 2px;
+	border-left: 1px solid color-mix(in srgb, var(--tw-ink) 12%, transparent);
+	border-radius: 0 999px 999px 0;
+}
+
+.tw-view.tw-narrow .tw-toolbar .tw-btn {
+	min-width: 32px;
+	padding: 0 6px;
+}
+
+/* Hide scrollbars on touch devices, keep a thin one on desktop */
+.is-mobile .tw-scroller {
+	scrollbar-width: none;
+}
+.is-mobile .tw-scroller::-webkit-scrollbar {
+	display: none;
+}
+
+@media print {
+	.tw-toolbar {
+		display: none;
+	}
+}

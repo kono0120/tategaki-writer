@@ -28,9 +28,9 @@ const DEFAULT_SETTINGS = {
 };
 
 const PRESETS = {
-	bunko: { name: '文庫本ふう（1行38字）', fontFamily: 'mincho', fontSize: 18, phoneFontSize: 16, lineHeight: 1.85, charsPerLine: 38 },
-	contest: { name: '応募原稿ふう（1行40字）', fontFamily: 'mincho', fontSize: 17, phoneFontSize: 15, lineHeight: 1.8, charsPerLine: 40 },
-	genko: { name: '原稿用紙ふう（1行20字）', fontFamily: 'mincho', fontSize: 22, phoneFontSize: 20, lineHeight: 2.1, charsPerLine: 20 },
+	bunko: { name: '文庫本風（1行38字）', fontFamily: 'mincho', fontSize: 18, phoneFontSize: 16, lineHeight: 1.85, charsPerLine: 38 },
+	contest: { name: '応募原稿風（1行40字）', fontFamily: 'mincho', fontSize: 17, phoneFontSize: 15, lineHeight: 1.8, charsPerLine: 40 },
+	genko: { name: '原稿用紙風（1行20字）', fontFamily: 'mincho', fontSize: 22, phoneFontSize: 20, lineHeight: 2.1, charsPerLine: 20 },
 	screen: { name: '画面いっぱい', fontFamily: 'mincho', fontSize: 20, phoneFontSize: 18, lineHeight: 1.9, charsPerLine: 0 },
 };
 
